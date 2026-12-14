@@ -6,7 +6,7 @@ import React, {
   useState
 } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
@@ -1494,12 +1494,17 @@ function HomeNew() {
     }));
   }, [urlCategory]);
 
-  /* Récupération des produits */
+  /* Récupération des produits (paginée côté serveur) */
+
+  const PAGE_SIZE = 20;
 
   const {
-    data: productsRaw = [],
-    isLoading: loading
-  } = useQuery({
+    data: productsPages,
+    isLoading: loading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage
+  } = useInfiniteQuery({
     queryKey: [
       'homeProducts',
       urlSearch,
@@ -1507,69 +1512,56 @@ function HomeNew() {
       filters.sort
     ],
 
-    queryFn: async () => {
+    initialPageParam: 1,
+
+    queryFn: async ({ pageParam = 1 }) => {
       const params = {
-        page: 1,
-        limit: 200,
+        page: pageParam,
+        limit: PAGE_SIZE,
         search: urlSearch || undefined,
+        category: filters.categorySlug || undefined,
         sort: filters.sort !== 'newest'
           ? filters.sort
           : undefined
       };
 
-      if (filters.categorySlug) {
-        try {
-          const categoryResponse = await client.get(
-            `/categories/${encodeURIComponent(filters.categorySlug)}/products`,
-            { params: { limit: 200 } }
-          );
-          const categoryData = Array.isArray(categoryResponse?.data)
-            ? categoryResponse.data
-            : (categoryResponse?.data?.data || categoryResponse?.data?.products);
-          if (Array.isArray(categoryData) && categoryData.length > 0) {
-            return categoryData;
-          }
-        } catch (error) {
-          console.warn('Chargement direct de la catégorie impossible, utilisation du catalogue complet.', error);
-        }
-      }
-
       const response = await client.get('/products', { params });
+      const payload = response?.data || {};
+      const list = Array.isArray(payload.data)
+        ? payload.data
+        : Array.isArray(payload.products)
+          ? payload.products
+          : Array.isArray(payload.data?.products)
+            ? payload.data.products
+            : Array.isArray(payload)
+              ? payload
+              : [];
 
-      if (Array.isArray(response?.data?.data)) {
-        const data = response.data.data;
-        return filters.categorySlug
-          ? filterProductsByCategory(data, filters.categorySlug)
-          : data;
-      }
+      const total = Number(payload.total ?? list.length);
+      const currentPage = Number(payload.page ?? pageParam);
+      const totalPages = Number(payload.pages ?? Math.ceil(total / PAGE_SIZE)) || 1;
+      const hasMore = typeof payload.hasMore === 'boolean'
+        ? payload.hasMore
+        : currentPage < totalPages && list.length >= PAGE_SIZE;
 
-      if (Array.isArray(response?.data?.products)) {
-        const data = response.data.products;
-        return filters.categorySlug
-          ? filterProductsByCategory(data, filters.categorySlug)
-          : data;
-      }
-
-      if (Array.isArray(response?.data?.data?.products)) {
-        const data = response.data.data.products;
-        return filters.categorySlug
-          ? filterProductsByCategory(data, filters.categorySlug)
-          : data;
-      }
-
-      if (Array.isArray(response?.data)) {
-        const data = response.data;
-        return filters.categorySlug
-          ? filterProductsByCategory(data, filters.categorySlug)
-          : data;
-      }
-
-      return [];
+      return {
+        items: list,
+        total,
+        nextPage: hasMore ? currentPage + 1 : undefined
+      };
     },
 
+    getNextPageParam: (lastPage) => lastPage?.nextPage,
     staleTime: 60_000,
     retry: 1
   });
+
+  const productsRaw = useMemo(
+    () => (productsPages?.pages || []).flatMap((p) => p.items || []),
+    [productsPages]
+  );
+
+  const totalProducts = productsPages?.pages?.[0]?.total ?? productsRaw.length;
 
   /* Récupération des catégories */
 
@@ -1769,7 +1761,9 @@ function HomeNew() {
 
             {!loading && (
               <span className="hn-section__count">
-                {filteredProducts.length} produit(s)
+                {totalProducts > filteredProducts.length
+                  ? `${filteredProducts.length} sur ${totalProducts} produit(s)`
+                  : `${filteredProducts.length} produit(s)`}
               </span>
             )}
           </div>
@@ -1799,15 +1793,30 @@ function HomeNew() {
               </button>
             </div>
           ) : (
-            <div className="hn-grid">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product._id || product.id}
-                  product={product}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
+            <>
+              <div className="hn-grid">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product._id || product.id}
+                    product={product}
+                    onAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+
+              {hasNextPage && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00] bg-white px-7 py-3 text-sm font-bold text-[#FF6B00] transition hover:bg-[#FFF3EB] disabled:opacity-60"
+                  >
+                    {isFetchingNextPage ? 'Chargement...' : 'Charger plus de produits'}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

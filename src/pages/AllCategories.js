@@ -24,7 +24,7 @@ async function fetchCategory(slug) {
 
 async function fetchCategoryProducts(slug) {
   try {
-    const res = await client.get(`/categories/${slug}/products?limit=100`);
+    const res = await client.get(`/categories/${slug}/products?limit=40`);
     const list = res.data?.data || res.data;
     if (Array.isArray(list) && list.length > 0) return list;
   } catch (err) {
@@ -32,7 +32,7 @@ async function fetchCategoryProducts(slug) {
   }
 
   try {
-    const res = await client.get(`/products?limit=150`);
+    const res = await client.get(`/products?category=${encodeURIComponent(slug)}&limit=40`);
     const all = Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : []);
     const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const target = norm(slug);

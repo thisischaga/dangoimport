@@ -77,7 +77,7 @@ export function useFeaturedProducts() {
 
 export function useProductsCatalog({
   search,
-  limit = 200,
+  limit = 24,
   promo = false,
   newArrival = false,
   bestSeller = false,

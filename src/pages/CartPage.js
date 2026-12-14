@@ -304,30 +304,11 @@ const CartPage = () => {
           Retour à la boutique
         </button>
 
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Mon panier</h1>
-            <p className="mt-1.5 text-sm text-slate-500">
-              {cartCount} article{cartCount > 1 ? 's' : ''} · {groupedByVendor.length} vendeur{groupedByVendor.length > 1 ? 's' : ''}
-            </p>
-          </div>
-
-          <ol className="flex items-center gap-2 text-xs font-bold">
-            <li className="flex items-center gap-2 text-slate-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF6B00] text-[11px] text-white">1</span>
-              Panier
-            </li>
-            <li aria-hidden="true" className="h-px w-8 bg-slate-300" />
-            <li className="flex items-center gap-2 text-slate-400">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[11px] text-slate-500">2</span>
-              Paiement
-            </li>
-            <li aria-hidden="true" className="h-px w-8 bg-slate-300" />
-            <li className="flex items-center gap-2 text-slate-400">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[11px] text-slate-500">3</span>
-              Confirmation
-            </li>
-          </ol>
+        <div className="mb-8">
+          <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Mon panier</h1>
+          <p className="mt-1.5 text-sm text-slate-500">
+            {cartCount} article{cartCount > 1 ? 's' : ''} · {groupedByVendor.length} vendeur{groupedByVendor.length > 1 ? 's' : ''}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -372,7 +353,6 @@ const CartPage = () => {
                   <div className="divide-y divide-slate-100">
                     {group.items.map((item) => {
                       const itemId = item._id || item.id;
-                      const isFavorite = wishlist.includes(itemId);
                       const quantity = Number(item.quantity || 1);
                       const lineTotal = getItemPrice(item) * quantity;
                       const stockBadge = getStockBadge(item);
@@ -463,12 +443,6 @@ const CartPage = () => {
                                 </div>
 
                                 <div className="flex items-center gap-4">
-                                  <button
-                                    onClick={() => toggleWishlist(item)}
-                                    className={`${textAction} ${isFavorite ? '!text-[#FF6B00]' : ''}`}
-                                  >
-                                    {isFavorite ? 'Dans les favoris' : 'Ajouter aux favoris'}
-                                  </button>
                                   <button onClick={() => shareItem(item)} className={textAction}>
                                     Partager
                                   </button>

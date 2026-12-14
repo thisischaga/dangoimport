@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Download } from 'lucide-react';
 import QRCode from 'qrcode';
 import toast from '../utils/toast';
 import Header from '../components/Header';
@@ -22,6 +23,32 @@ const PaymentResult = () => {
   const [qrTokens, setQrTokens] = useState([]);
   const [qrImages, setQrImages] = useState({});
   const [cartRestored, setCartRestored] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+
+  const handleDownloadInvoice = async () => {
+    if (!orderId || downloadingInvoice) return;
+    setDownloadingInvoice(true);
+    try {
+      const token = localStorage.getItem('dangoToken');
+      const res = await fetch(`${API_BASE_URL}/api/shop-orders/${orderId}/invoice`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error('Facture indisponible pour le moment.');
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `facture-${orderId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err.message || 'Impossible de télécharger la facture.');
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -325,7 +352,18 @@ const PaymentResult = () => {
             </div>
           )}
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {!loading && status === 'success' && orderId && (
+              <button
+                type="button"
+                onClick={handleDownloadInvoice}
+                disabled={downloadingInvoice}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-white font-black shadow-sm hover:bg-slate-800 transition disabled:opacity-60"
+              >
+                <Download className="h-4 w-4" />
+                {downloadingInvoice ? 'Téléchargement…' : 'Télécharger ma facture (PDF)'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('/shopping')}
