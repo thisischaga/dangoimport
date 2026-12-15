@@ -173,9 +173,9 @@ export default function CookieConsent() {
       {showBanner && !showPanel && (
         <aside
           aria-label="Consentement aux cookies"
-          className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-5 pointer-events-none"
+          className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-5 pointer-events-none"
         >
-          <div className="pointer-events-auto mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl">
+          <div className="pointer-events-auto mx-auto max-w-5xl max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xl">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF3EB] text-[#FF6B00]">
@@ -235,14 +235,14 @@ export default function CookieConsent() {
       ======================================================= */}
       {showPanel && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-slate-950/50 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-panel-title"
         >
-          <div className="w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+          <div className="flex max-h-[90dvh] w-full max-w-xl flex-col rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
             {/* En-tête du panneau */}
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck size={20} className="text-[#FF6B00]" aria-hidden="true" />
                 <h2
@@ -264,7 +264,7 @@ export default function CookieConsent() {
             </div>
 
             {/* Corps du panneau */}
-            <div className="max-h-[70vh] overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-4">
               <p className="text-sm leading-relaxed text-slate-600">
                 Choisissez les catégories de cookies que vous autorisez sur Dango Import. Vous pouvez modifier votre choix à tout moment.{' '}
                 <Link
@@ -352,7 +352,7 @@ export default function CookieConsent() {
             </div>
 
             {/* Pied du panneau */}
-            <div className="grid grid-cols-1 gap-2.5 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:grid-cols-3">
+            <div className="grid shrink-0 grid-cols-1 gap-2.5 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={handleRejectAll}
