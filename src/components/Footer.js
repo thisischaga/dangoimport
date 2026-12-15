@@ -11,7 +11,6 @@ import {
   Clock,
   ChevronRight,
   ShieldCheck,
-  CreditCard,
 } from 'lucide-react';
 
 import {
@@ -95,35 +94,38 @@ const socialBtn = `
 `;
 
 /* =========================================================
-   PAYMENT BADGES
+   PARTENAIRES
 ========================================================= */
 
-function PaymentsGrid() {
-  const methods = [
-    { label: 'T-Money', bg: 'bg-[#FFDE00]/15 text-slate-800 border-yellow-300/50' },
-    { label: 'Moov Money', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
-    { label: 'MTN MoMo', bg: 'bg-yellow-50 text-amber-700 border-yellow-300' },
-    { label: 'Celtiis Cash', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-    { label: 'Carte Bancaire', bg: 'bg-slate-50 text-slate-700 border-slate-200' },
+function PartnersGrid() {
+  const partners = [
+    {
+      name: 'FedaPay',
+      src: '/images/fedapay-partner.png',
+      alt: 'FedaPay',
+    },
+    {
+      name: 'Alibaba.com',
+      src: '/images/alibaba-partner.png',
+      alt: 'Alibaba.com',
+    },
   ];
 
   return (
-    <div className="mt-3">
-      <div className="flex flex-wrap gap-2">
-        {methods.map((m) => (
-          <span
-            key={m.label}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${m.bg}`}
-          >
-            <CreditCard size={11} className="shrink-0" />
-            {m.label}
-          </span>
-        ))}
-      </div>
-      <p className="mt-2 text-[11px] text-slate-500 flex items-center gap-1.5">
-        <ShieldCheck size={13} className="text-[#0a7a56]" />
-        Paiement sécurisé et vérifié en FCFA
-      </p>
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      {partners.map((partner) => (
+        <div
+          key={partner.name}
+          className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm"
+        >
+          <img
+            src={partner.src}
+            alt={partner.alt}
+            className="h-7 w-auto max-w-[130px] object-contain"
+            loading="lazy"
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -320,12 +322,12 @@ const Footer = () => {
               </div>
             </div>
 
-            {/* PAIEMENTS */}
+            {/* PARTENAIRES */}
             <div>
               <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900">
-                Moyens de paiement acceptés
+                Partenaires
               </h4>
-              <h1>TOUS LES PAIEMENTS MOBILES DISPONIBLES AU BENIN ET AU TOGO</h1>
+              <PartnersGrid />
             </div>
           </div>
 
