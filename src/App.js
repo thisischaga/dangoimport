@@ -41,6 +41,7 @@ import Politique from './pages/Politique';
 import CatalogSourcePage from './pages/CatalogSourcePage';
 import { pageTitle, SITE_NAME } from './utils/pageTitle';
 import OAuthSuccess from './pages/OAuthSuccess';
+import CookieConsent from './components/CookieConsent';
 
 
 function getPageTitle(pathname) {
@@ -252,6 +253,7 @@ function App() {
                   <Route path='/blog/la prise de risque en entreprenneuriat' element={<ArticleFour/>}/>
                   */}
                 </Routes>
+                <CookieConsent />
                 {/**<MobileTabBar /> */}
               </Router>
               

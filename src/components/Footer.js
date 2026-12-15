@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from '../utils/toast';
 import API_BASE_URL from '../apiConfig';
+import { openCookiePreferences } from '../utils/cookieConsent';
 
 import {
   Mail,
@@ -477,6 +478,14 @@ const Footer = () => {
             <Link to="/politique-confidentialite" className="hover:text-[#FF6B00] transition-colors">
               Confidentialité
             </Link>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="hover:text-[#FF6B00] transition-colors cursor-pointer"
+            >
+              Gérer mes cookies
+            </button>
           </div>
         </div>
       </div>

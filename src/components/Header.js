@@ -699,20 +699,6 @@ const Header = () => {
             </button>
           </div>
 
-          <Link
-            to="/shopping"
-            className="flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-[#FF6B00]"
-          >
-            Boutique
-          </Link>
-
-          <Link
-            to="/shopping?category=Nouveautés"
-            className="flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-[#FF6B00]"
-          >
-            Nouveautés
-          </Link>
-
           <div className="ml-auto flex items-center gap-2">
             <div
               ref={aboutTriggerRef}
