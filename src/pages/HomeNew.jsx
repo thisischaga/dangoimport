@@ -1562,6 +1562,25 @@ function HomeNew() {
   );
 
   const totalProducts = productsPages?.pages?.[0]?.total ?? productsRaw.length;
+  const loadMoreRef = useRef(null);
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !hasNextPage) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   /* Récupération des catégories */
 
@@ -1805,15 +1824,20 @@ function HomeNew() {
               </div>
 
               {hasNextPage && (
-                <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => fetchNextPage()}
-                    disabled={isFetchingNextPage}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#FF6B00] bg-white px-7 py-3 text-sm font-bold text-[#FF6B00] transition hover:bg-[#FFF3EB] disabled:opacity-60"
-                  >
-                    {isFetchingNextPage ? 'Chargement...' : 'Charger plus de produits'}
-                  </button>
+                <div
+                  ref={loadMoreRef}
+                  className="mt-8 flex flex-col items-center justify-center gap-2 py-4"
+                >
+                  {isFetchingNextPage ? (
+                    <div className="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-sm">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FF6B00] border-t-transparent" />
+                      Chargement des produits suivants…
+                    </div>
+                  ) : (
+                    <span className="text-xs font-medium text-slate-400">
+                      {filteredProducts.length} / {totalProducts} produits affichés
+                    </span>
+                  )}
                 </div>
               )}
             </>
