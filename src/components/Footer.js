@@ -412,7 +412,7 @@ const Footer = () => {
                   <motion.a
                     whileHover={{ scale: 1.06 }}
                     className={socialBtn}
-                    href="https://instagram.com"
+                    href="https://www.instagram.com/dango_hub/"
                     aria-label="Instagram"
                     target="_blank"
                     rel="noreferrer"
@@ -431,16 +431,6 @@ const Footer = () => {
                     <FaTiktok size={15} />
                   </motion.a>
 
-                  <motion.a
-                    whileHover={{ scale: 1.06 }}
-                    className={socialBtn}
-                    href="https://twitter.com"
-                    aria-label="X"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <FaTwitter size={15} />
-                  </motion.a>
 
                   <motion.a
                     whileHover={{ scale: 1.06 }}

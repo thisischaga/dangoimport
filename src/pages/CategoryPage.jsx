@@ -237,6 +237,7 @@ export default function CategoryPage() {
     queryKey: ['category', slug],
     queryFn: () => fetchCategory(slug),
     enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
     retry: 1,
   });
 
@@ -244,6 +245,7 @@ export default function CategoryPage() {
     queryKey: ['categoryProducts', slug],
     queryFn: () => fetchCategoryProducts(slug),
     enabled: !!slug,
+    staleTime: 2 * 60 * 1000,
     retry: 1,
   });
 

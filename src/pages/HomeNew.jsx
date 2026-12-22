@@ -1552,7 +1552,7 @@ function HomeNew() {
     },
 
     getNextPageParam: (lastPage) => lastPage?.nextPage,
-    staleTime: 60_000,
+    staleTime: 120_000,
     retry: 1
   });
 

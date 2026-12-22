@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import axios from 'axios';
 import API_BASE_URL from '../apiConfig';
 import { sanitizeProductForDisplay, sanitizeProductsForDisplay } from '../utils/publicProduct';
@@ -69,8 +69,8 @@ export function useFeaturedProducts() {
       const res = await axios.get(`${API}/api/products/featured`, { timeout: 30000 });
       return normalizeProducts(res.data).filter(isPubliclyVisibleProduct);
     },
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    staleTime: 3 * 60 * 1000,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 }
@@ -95,8 +95,9 @@ export function useProductsCatalog({
       const res = await axios.get(`${API}/api/products?${params}`, { timeout: 60000 });
       return normalizeProducts(res.data).filter(isPubliclyVisibleProduct);
     },
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    placeholderData: keepPreviousData,
+    staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 }
@@ -110,8 +111,8 @@ export function useProduct(id) {
       return product;
     },
     enabled: !!id,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 }
@@ -120,10 +121,13 @@ export function useSimilarProducts(id) {
   return useQuery({
     queryKey: ['products', 'similar', id],
     queryFn: async () => {
-      const res = await axios.get(`${API}/api/products/similar/${id}`);
+      const res = await axios.get(`${API}/api/products/similar/${id}`, { timeout: 20000 });
       return normalizeProducts(res.data).filter(isPubliclyVisibleProduct);
     },
     enabled: !!id,
+    staleTime: 3 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: 1,
   });
 }
 

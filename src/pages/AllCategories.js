@@ -274,12 +274,14 @@ export default function CategoryPage() {
     queryKey: ['category', slug],
     queryFn: () => fetchCategory(slug),
     enabled: !!slug,
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: productsData, isLoading: loadingProducts } = useQuery({
     queryKey: ['categoryProducts', slug],
     queryFn: () => fetchCategoryProducts(slug),
     enabled: !!slug,
+    staleTime: 2 * 60 * 1000,
   });
 
   const [filters, setFilters] = useState(INITIAL_FILTERS);
