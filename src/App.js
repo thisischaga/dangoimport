@@ -15,6 +15,7 @@ import './App.css';
 import APropos from './pages/APropos';
 import Cgu from './pages/Cgu';
 import PolitiqueRetour from './pages/PolitiqueRetour';
+import PolitiquePaiement from './pages/PolitiquePaiement';
 import MentionsLegales from './pages/MentionsLegales';
 
 import Login from './pages/Login';
@@ -64,6 +65,7 @@ function getPageTitle(pathname) {
     { regex: /^\/cgu$/, title: 'Conditions générales' },
     { regex: /^\/politique-confidentialite$/, title: 'Politique de confidentialité' },
     { regex: /^\/politique-retour$/, title: 'Politique de retour' },
+    { regex: /^\/politique-paiement$/, title: 'Politique de paiement et d’annulation' },
     { regex: /^\/mentions-legales$/, title: 'Mentions légales' },
     { regex: /^\/cart$/, title: 'Panier' },
     { regex: /^\/checkout$/, title: 'Paiement' },
@@ -93,6 +95,7 @@ function getPageDescription(pathname) {
     { regex: /^\/checkout$/, description: 'Finalisez votre achat en toute sécurité sur Dango Import.' },
     { regex: /^\/cgu$/, description: 'Conditions Générales d’Utilisation de la plateforme Dango Import.' },
     { regex: /^\/politique-retour$/, description: 'Consultez nos conditions de retour et de remboursement sous 72 heures.' },
+    { regex: /^\/politique-paiement$/, description: 'Consultez les modalités de paiement, de sécurité des transactions et d’annulation de commande sur Dango Import.' },
     { regex: /^\/a-propos$/, description: 'Découvrez qui nous sommes et notre vision marketplace locale.' },
   ];
 
@@ -206,6 +209,7 @@ function App() {
                   <Route path='/cgu' element={<Cgu/>}/>
                   <Route path='/politique-confidentialite' element={<Politique />}/>
                   <Route path='/politique-retour' element={<PolitiqueRetour/>}/>
+                  <Route path='/politique-paiement' element={<PolitiquePaiement/>}/>
                   <Route path='/mentions-legales' element={<MentionsLegales />} />
                   {/* Marketplace routes */}
                   <Route path='/shopping' element={<Home/>}/>

@@ -205,6 +205,7 @@ const Footer = () => {
       legal: [
         { label: 'Conditions générales (CGU)', to: '/cgu' },
         { label: 'Politique de confidentialité', to: '/politique-confidentialite' },
+        { label: 'Paiement et annulation', to: '/politique-paiement' },
         { label: 'Remboursements', to: '/refund-policy' },
         { label: 'Mentions légales', to: '/mentions-legales' },
       ],
