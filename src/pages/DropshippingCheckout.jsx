@@ -316,10 +316,18 @@ const DropshippingCheckout = () => {
   const summaryBlock = (
     <aside className="ds-summary">
       <h2 className="ds-summary__title">Résumé de la commande</h2>
-      {dropItems.map((item) => {
+      {dropItems.map((item, idx) => {
         const img = getProductImage(item) || item.image;
         const variant = getVariantLabel(item);
         const moqRules = getMoqRules(item);
+        const itemId = String(item._id || item.id || item.productId || '');
+        const quotedItem = Array.isArray(breakdown?.items)
+          ? breakdown.items.find((row) => String(row.productId) === itemId) || breakdown.items[idx]
+          : null;
+        const displayUnitPrice = quotedItem?.unitPrice > 0 ? quotedItem.unitPrice : getItemPrice(item);
+        const displayLineTotal = quotedItem?.lineTotal > 0
+          ? quotedItem.lineTotal
+          : displayUnitPrice * (item.quantity || 1);
         return (
           <div key={item._id || item.id} className="ds-summary__item">
             {img ? (
@@ -336,11 +344,11 @@ const DropshippingCheckout = () => {
                   ? `Lot de ${moqRules.packSize} · Quantité ${item.quantity || 1}`
                   : `Quantité ${item.quantity || 1}`}
                 {Number(item.quantity) > 1
-                  ? ` · ${formatCFA(getItemPrice(item))} / unité`
+                  ? ` · ${formatCFA(displayUnitPrice)} / unité`
                   : ''}
               </p>
               <p className="ds-summary__item-price">
-                {formatCFA(getItemPrice(item) * (item.quantity || 1))}
+                {formatCFA(displayLineTotal)}
               </p>
             </div>
           </div>
