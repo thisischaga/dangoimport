@@ -66,6 +66,8 @@ const DropshippingCheckout = () => {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [payLoading, setPayLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showQuoteConsentModal, setShowQuoteConsentModal] = useState(false);
+  const [quoteConsentAccepted, setQuoteConsentAccepted] = useState(false);
 
   const dropItems = useMemo(
     () => (Array.isArray(cart) ? cart : []),
@@ -90,7 +92,16 @@ const DropshippingCheckout = () => {
   const internationalShippingFee = Number(
     breakdown?.internationalShippingCost ?? breakdown?.shippingBaseCost ?? 0,
   );
+  const chinaLocalDeliveryFee = Number(breakdown?.chinaLocalDeliveryFee ?? 0);
+  const chinaLocalDelivery = breakdown?.chinaLocalDelivery || null;
   const localDeliveryFee = Number(breakdown?.localDeliveryFee ?? 0);
+  const localDeliveryQuoteRequired = Boolean(
+    quote?.localDeliveryQuoteRequired || breakdown?.localDeliveryQuoteRequired,
+  );
+  const localDeliveryQuoteMessage =
+    quote?.localDeliveryQuoteMessage ||
+    breakdown?.localDeliveryQuoteMessage ||
+    'La livraison locale au Togo ou au Bénin sera définie dès que le produit sera au Togo ou au Bénin.';
 
   const checkoutLines = useMemo(
     () => dropItems.map(mapCartItemToCheckoutLine),
@@ -153,6 +164,8 @@ const DropshippingCheckout = () => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setQuote(null);
     setShippingOptionId('');
+    setQuoteConsentAccepted(false);
+    setShowQuoteConsentModal(false);
     setError('');
   };
 
@@ -207,15 +220,7 @@ const DropshippingCheckout = () => {
     }
   };
 
-  const handlePay = async () => {
-    if (!shippingOptionId || !selectedShipping) {
-      setError('Choisissez un mode de livraison.');
-      return;
-    }
-    if (!quote?.quoteId) {
-      setError('Le devis de livraison a expiré. Recalculez les frais avant le paiement.');
-      return;
-    }
+  const executePayment = async () => {
     setPayLoading(true);
     setError('');
     const token = localStorage.getItem('dangoToken');
@@ -292,6 +297,22 @@ const DropshippingCheckout = () => {
     }
   };
 
+  const handlePay = async () => {
+    if (!shippingOptionId || !selectedShipping) {
+      setError('Choisissez un mode de livraison.');
+      return;
+    }
+    if (!quote?.quoteId) {
+      setError('Le devis de livraison a expiré. Recalculez les frais avant le paiement.');
+      return;
+    }
+    if (localDeliveryQuoteRequired && !quoteConsentAccepted) {
+      setShowQuoteConsentModal(true);
+      return;
+    }
+    await executePayment();
+  };
+
   const summaryBlock = (
     <aside className="ds-summary">
       <h2 className="ds-summary__title">Résumé de la commande</h2>
@@ -334,9 +355,24 @@ const DropshippingCheckout = () => {
           <span>Transport international (transitaire)</span>
           <span>{quote ? formatCFA(internationalShippingFee) : 'Calculé après adresse'}</span>
         </div>
+        {(!quote || chinaLocalDeliveryFee > 0) && (
+          <div className="ds-summary__line">
+            <span>
+              Livraison locale en Chine
+              {chinaLocalDelivery?.feeUsd ? ` (${chinaLocalDelivery.feeUsd} $)` : ''}
+            </span>
+            <span>{quote ? formatCFA(chinaLocalDeliveryFee) : 'Calculée après adresse'}</span>
+          </div>
+        )}
         <div className="ds-summary__line">
           <span>Livraison locale</span>
-          <span>{quote ? formatCFA(localDeliveryFee) : 'Calculée après adresse'}</span>
+          <span>
+            {!quote
+              ? 'Calculée après adresse'
+              : localDeliveryQuoteRequired
+                ? 'Sur devis (définie à l’arrivée)'
+                : formatCFA(localDeliveryFee)}
+          </span>
         </div>
       </div>
       <div className="ds-summary__total">
@@ -537,6 +573,14 @@ const DropshippingCheckout = () => {
                   <p className="ds-payment__intro">
                     Votre commande est prête. Vous allez régler <strong>{formatCFA(total)}</strong> en toute sécurité.
                   </p>
+                  {localDeliveryQuoteRequired && (
+                    <div
+                      role="status"
+                      className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900"
+                    >
+                      <strong>Livraison locale sur devis :</strong> {localDeliveryQuoteMessage}
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="ds-btn-primary mt-4"
@@ -583,6 +627,55 @@ const DropshippingCheckout = () => {
           </button>
         )}
       </div>
+
+      {showQuoteConsentModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quote-consent-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+            <h3 id="quote-consent-title" className="text-lg font-bold text-gray-900 m-0">
+              Livraison locale sur devis
+            </h3>
+            <p className="text-sm text-gray-700 leading-relaxed m-0">
+              {localDeliveryQuoteMessage}
+            </p>
+            <label className="flex items-start gap-2.5 text-sm text-gray-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={quoteConsentAccepted}
+                onChange={(e) => setQuoteConsentAccepted(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[#FF6B00] shrink-0"
+              />
+              <span>
+                J’ai compris et j’accepte que les frais de livraison locale au Togo ou au Bénin soient définis dès que le produit sera arrivé au Togo ou au Bénin.
+              </span>
+            </label>
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                onClick={() => setShowQuoteConsentModal(false)}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={!quoteConsentAccepted || payLoading}
+                className="flex-1 rounded-xl bg-[#FF6B00] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#e56000] disabled:opacity-50"
+                onClick={async () => {
+                  setShowQuoteConsentModal(false);
+                  await executePayment();
+                }}
+              >
+                {payLoading ? 'Redirection…' : 'Confirmer et payer'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>
